@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>AI Film Background Score Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #06060f;
+            color: #e2e0f0;
+            overflow-x: hidden
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at 20% 50%, rgba(88, 28, 135, .15) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(59, 130, 246, .1) 0%, transparent 50%), radial-gradient(ellipse at 50% 80%, rgba(236, 72, 153, .08) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(139, 92, 246, .4);
+            border-radius: 50%;
+            animation: float linear infinite
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0
+            }
+
+            10% {
+                opacity: 1
+            }
+
+            90% {
+                opacity: 1
+            }
+
+            100% {
+                transform: translateY(-10vh) scale(1);
+                opacity: 0
+            }
+        }
+
+        .app {
+            position: relative;
+            z-index: 1;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px
+        }
+
+        .logo {
+            font-size: 3.2em;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 0 20px rgba(139, 92, 246, .3))
+        }
+
+        h1 {
+            font-size: 2em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c084fc, #818cf8, #60a5fa, #c084fc);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 4s ease infinite;
+            letter-spacing: -0.5px
+        }
+
+        @keyframes gradient {
+
+            0%,
+            100% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+        }
+
+        .tagline {
+            color: #7c7aab;
+            font-size: .95em;
+            font-weight: 300;
+            margin-top: 8px;
+            letter-spacing: 0.3px
+        }
+
+        .card {
+            width: 100%;
+            background: linear-gradient(145deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .01));
+            border: 1px solid rgba(255, 255, 255, .06);
+            border-radius: 24px;
+            padding: 36px;
+            backdrop-filter: blur(40px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .05)
+        }
+
+        .input-group {
+            margin-bottom: 20px
+        }
+
+        .input-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .85em;
+            font-weight: 500;
+            color: #a5a3d0;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 16px;
+            color: #e2e0f0;
+            font-family: 'Inter', sans-serif;
+            font-size: .95em;
+            padding: 16px 18px;
+            resize: vertical;
+            outline: none;
+            transition: all .3s ease;
+            line-height: 1.6
+        }
+
+        textarea:focus {
+            border-color: rgba(139, 92, 246, .5);
+            background: rgba(255, 255, 255, .06);
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, .1)
+        }
+
+        textarea::placeholder {
+            color: #4a4878
+        }
+
+        .presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px
+        }
+
+        .preset {
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid rgba(255, 255, 255, .08);
+            border-radius: 20px;
+            color: #9896c4;
+            font-size: .8em;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: 'Inter', sans-serif
+        }
+
+        .preset:hover {
+            background: rgba(139, 92, 246, .15);
+            border-color: rgba(139, 92, 246, .3);
+            color: #c084fc;
+            transform: translateY(-1px)
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #7c3aed, #6366f1, #3b82f6);
+            border: none;
+            border-radius: 14px;
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .3s;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 0.3px
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .1), transparent);
+            transition: left .5s
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 35px rgba(99, 102, 241, .35)
+        }
+
+        button:hover::before {
+            left: 100%
+        }
+
+        button:active {
+            transform: translateY(0)
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: wait;
+            transform: none
+        }
+
+        .output-section {
+            margin-top: 28px;
+            display: none;
+            animation: fadeUp .4s ease
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .output-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: .85em;
+            font-weight: 500;
+            color: #a5a3d0;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .output-box {
+            padding: 24px;
+            background: linear-gradient(145deg, rgba(139, 92, 246, .06), rgba(59, 130, 246, .04));
+            border: 1px solid rgba(139, 92, 246, .12);
+            border-radius: 16px;
+            white-space: pre-wrap;
+            font-size: .9em;
+            line-height: 1.8;
+            color: #d0cef0;
+            min-height: 100px
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2.5px solid rgba(255, 255, 255, .2);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .6s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #3a3860;
+            font-size: .75em;
+            font-weight: 300
+        }
+
+        .footer span {
+            color: #5a5890
+        }
+
+        @media(max-width:600px) {
+            .app {
+                padding: 24px 16px
+            }
+
+            .card {
+                padding: 24px;
+                border-radius: 18px
+            }
+
+            h1 {
+                font-size: 1.5em
+            }
+
+            .logo {
+                font-size: 2.4em
+            }
+
+            textarea {
+                height: 100px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="app">
+        <div class="header">
+            <div class="logo">🎬</div>
+            <h1>Film Score Generator</h1>
+            <p class="tagline">AI-powered cinematic background score recommendations</p>
+        </div>
+        <div class="card">
+            <div class="input-group">
+                <div class="input-label">🎥 Describe Your Scene</div>
+                <textarea id="inp"
+                    placeholder="A lone detective walks through fog-covered streets as rain begins to fall. The city is silent except for distant sirens..."></textarea>
+            </div>
+            <div class="presets">
+                <span class="preset" onclick="pre(this)">🌧️ Dark alley chase</span>
+                <span class="preset" onclick="pre(this)">💕 Romantic sunset</span>
+                <span class="preset" onclick="pre(this)">⚔️ Epic battle</span>
+                <span class="preset" onclick="pre(this)">🔍 Mystery reveal</span>
+                <span class="preset" onclick="pre(this)">🌅 Peaceful meadow</span>
+                <span class="preset" onclick="pre(this)">😢 Emotional farewell</span>
+            </div>
+            <button id="btn" onclick="go()">🎵 Generate Background Score</button>
+            <div class="output-section" id="outSec">
+                <div class="output-header">🎼 Score Recommendation</div>
+                <div class="output-box" id="out"></div>
+            </div>
+        </div>
+        <div class="footer">Built with FastAPI · Powered by AI with deterministic fallback · <span>No external
+                dependencies required</span></div>
+    </div>
+    <script>
+        (function () { var p = document.getElementById('particles'); for (var i = 0; i < 30; i++) { var d = document.createElement('div'); d.className = 'particle'; d.style.left = Math.random() * 100 + '%'; d.style.animationDuration = (8 + Math.random() * 12) + 's'; d.style.animationDelay = Math.random() * 10 + 's'; d.style.width = d.style.height = (1 + Math.random() * 2) + 'px'; p.appendChild(d) } })();
+        function pre(el) { document.getElementById('inp').value = el.textContent.slice(2).trim(); document.getElementById('inp').focus() }
+        async function go() {
+            var b = document.getElementById("btn"), s = document.getElementById("outSec"), o = document.getElementById("out"), v = document.getElementById("inp").value;
+            b.disabled = true; b.innerHTML = '<span class="spinner"></span>Composing score...'; s.style.display = "block"; o.textContent = "🎧 Analyzing scene atmosphere...";
+            try {
+                var r = await fetch("/solve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: v }) });
+                var j = await r.json(); o.textContent = j.output
+            } catch (e) { o.textContent = "Connection error. Please try again." }
+            b.disabled = false; b.innerHTML = "🎵 Generate Background Score"
+        }
+    </script>
+</body>
+
+</html>
